@@ -16,7 +16,7 @@ from rclpy.action import ActionClient
 from scipy.spatial.transform import Rotation, Slerp
 
 
-# Helper functions for rotation
+# Helper functions for rotation conversions
 def to_rotation(q: Quaternion) -> Rotation:
     return Rotation.from_quat([q.x, q.y, q.z, q.w])
 
@@ -130,23 +130,24 @@ class RobotCommander(Node):
         moving = self.move_done is not None and not self.move_done.done()
 
         if moving:
-
+            # Compute the elapsed time and convert from Time object to seconds (float)
             elapsed = (now - self.move_started).nanoseconds * 1e-9
 
             # When elapsed time exceeds the computed duration, publish the final position 
             if elapsed >= self.move_duration:
                 xyz = self.target_xyz
                 rotation = self.target_rotation
+                self.position_delta = (0.0, 0.0, 0.0)  # Reset position delta to zero when movement is complete
 
             # When elapsed time is less than the computed duration, interpolate the position and orientation
             else:
-                # Get the fraction of the movement completed based on elapsed time and total duration
+                # Get the fraction of the movement completed based on elapsed time and total duration (0.0 to 1.0)
                 fraction = max(0.0, elapsed) / self.move_duration
 
                 # Compute the interpolated position based on the fraction of movement completed
-                x = self.start_xyz[0] + fraction * (self.target_xyz[0] - self.start_xyz[0])
-                y = self.start_xyz[1] + fraction * (self.target_xyz[1] - self.start_xyz[1])
-                z = self.start_xyz[2] + fraction * (self.target_xyz[2] - self.start_xyz[2])
+                x = self.start_xyz[0] + fraction * (self.position_delta[0])
+                y = self.start_xyz[1] + fraction * (self.position_delta[1])
+                z = self.start_xyz[2] + fraction * (self.position_delta[2])
                 xyz = (x, y, z)
 
                 # Apply the interpolated rotation to the goal pose (using spherical linear interpolation object)
@@ -267,6 +268,9 @@ class RobotCommander(Node):
 
         self.start_xyz = (start.x, start.y, start.z)
         self.target_xyz = (end.x, end.y, end.z)
+        self.position_delta  = (self.target_xyz[0] - self.start_xyz[0],
+                                self.target_xyz[1] - self.start_xyz[1],
+                                self.target_xyz[2] - self.start_xyz[2])
 
         distance = dist(self.start_xyz, self.target_xyz)
 
