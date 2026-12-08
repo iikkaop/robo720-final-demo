@@ -1,0 +1,6 @@
+**/build
+**/log
+
+.vscode
+.clang-format
+git_cmds.txt

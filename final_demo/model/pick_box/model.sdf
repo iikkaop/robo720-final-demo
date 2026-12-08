@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+    <!-- Small box with aruco marker to be picked up -->
+    <model name="pick_box">
+        <link name="pick_box_link">
+        <collision name="pick_box_collision">
+            <geometry>
+            <box>
+                <size>0.045 0.045 0.05</size>
+            </box>
+            </geometry>
+            <surface>
+                <friction>
+                    <ode>
+                        <mu>1000.0</mu>
+                        <mu2>1000.0</mu2>
+                    </ode>
+                </friction>
+            </surface>
+        </collision>
+
+        <inertial>
+            <mass>0.040</mass>
+            <inertia>
+                <ixx>0.0000150833</ixx>
+                <iyy>0.0000150833</iyy>
+                <izz>0.0000135000</izz>
+                <ixy>0</ixy>
+                <ixz>0</ixz>
+                <iyz>0</iyz>
+            </inertia>
+        </inertial>
+
+        <visual name="pick_box_visual">
+            <geometry>
+            <box>
+                <size>0.045 0.045 0.05</size>
+            </box>
+            </geometry>
+            <material>
+            <ambient>0.0 0.8 0.50 1</ambient>
+            <diffuse>0.0 0.8 0.50 1</diffuse>
+            </material>
+        </visual>
+
+        <!-- Visual-only label: 1 mm above the box top, moving with this link. -->
+        <visual name="aruco_visual">
+            <pose>0 0 0.026 0 0 0</pose>
+            <geometry>
+                <plane>
+                    <normal>0 0 1</normal>
+                    <size>0.045 0.045</size>
+                </plane>
+            </geometry>
+            <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.4 0.4 0.4 1</specular>
+            <pbr>
+                <metal>
+                <albedo_map>model://aruco_marker_0_100mm/materials/textures/aruco_0.png</albedo_map>
+                </metal>
+            </pbr>
+            </material>
+        </visual>
+
+        <visual name="letter_visual">
+            <pose>0.023 0 0 1.5707963 0 0</pose>
+            <geometry>
+                <plane>
+                    <normal>1 0 0</normal>
+                    <size>0.045 0.045</size>
+                </plane>
+            </geometry>
+            <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.4 0.4 0.4 1</specular>
+            <pbr>
+                <metal>
+                    <albedo_map>model://pick_box/materials/textures/__NUMBER__.png</albedo_map>
+                </metal>
+            </pbr>
+            </material>
+        </visual>
+
+        </link>
+
+    </model>
+</sdf>

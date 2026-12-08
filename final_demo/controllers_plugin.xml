@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<library path="final_demo">
+  <class name="final_demo/DemoController"
+         type="final_demo::DemoController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Demo controller template, freely chosen implementation.
+    </description>
+  </class>
+</library>
