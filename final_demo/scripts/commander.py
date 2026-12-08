@@ -31,14 +31,15 @@ class RobotCommander(Node):
 
         self.current_pose: PoseStamped | None = None
         self.goal_pose: PoseStamped | None = None
+        self.goal_pub = self.create_publisher(PoseStamped, "/goal_pose", 1)
 
+        # Dictionary of named poses. These can be passed to move_to_named_pose()
+        # e.g. self.move_to_named_pose("home", speed=0.5)
         self.task_poses = {   # x, y, z, r, p, y
             'home' : [0.55, -0.2, 1.4, np.pi, 0.0, 0.0],
             'above_target_table' : [0, 0.55, 1.4, np.pi, 0.0, np.pi/2],
             'first_place_pose' : [0.0, 0.65, 1.04, np.pi, 0.0, np.pi/2],
         }
-
-        self.goal_pub = self.create_publisher(PoseStamped, "/goal_pose", 1)
 
         # Subscriber for end-effector pose feedback
         self.feedback_sub = self.create_subscription(
@@ -47,7 +48,8 @@ class RobotCommander(Node):
             self.on_current_pose,
             qos_profile_sensor_data,
         )
-        # Subscriber for pose estimated from aruco
+
+        # Subscriber for pose estimated from aruco (base frame)
         self.marker_pose_future = None
         self.marker_sub = self.create_subscription(
             PoseStamped,
@@ -66,14 +68,15 @@ class RobotCommander(Node):
             "/gripper_action_controller/gripper_cmd",
         )
 
+        # Gripper open and close positions (in meters)
         self.gripper_open_value = 0.028
         self.gripper_close_value = 0.0225
 
         # Flags and parameters
         self.move_done = None
-        self.position_tolerance = 0.01  # metres; initial choice of 20 mm
+        self.position_tolerance = 0.01  # metres
         self.angular_tolerance = radians(5.0)
-        self.arrival_timeout = 5.0       # seconds allowed after the final command
+        self.arrival_timeout = 5.0 # seconds allowed after the final command
 
         # Counter for storing how many cubes have been stacked/placed
         self.placed_count = 0
@@ -86,6 +89,7 @@ class RobotCommander(Node):
     # Callback function for current pose feedback
     def on_current_pose(self, msg: PoseStamped):
 
+        # Check if the feedback is in the expected frame (base)
         if msg.header.frame_id != "base":
             self.get_logger().warning(
                 f"Expected feedback in 'base', got '{msg.header.frame_id}'",
@@ -239,6 +243,8 @@ class RobotCommander(Node):
 
 
     # Move to a target pose
+    # Sets the goal_pose, movement start time, and computes the duration of the movement
+    # The publish_goal function will handle the interpolation and the actual publishing of the goal pose
     async def move_to(self, target: PoseStamped, speed: float, angular_speed: float = radians(30.0)):
 
         if self.current_pose is None:
@@ -320,7 +326,6 @@ class RobotCommander(Node):
         goal.command.position = position
 
         handle = await self.gripper_client.send_goal_async(goal)
-
         response = await handle.get_result_async()
 
         return response.result
